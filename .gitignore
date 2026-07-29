@@ -1,0 +1,16 @@
+# Virtual environment
+venv/
+.venv/
+
+# Byte-compiled / Python cache
+__pycache__/
+*.py[cod]
+
+# Data dan Model Artefak (Poin 3)
+data/
+models/
+
+# File konfigurasi OS / IDE
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Machine Learning End-to-End</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0b0f17;
+            color: #e2e8f0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        /* Header Section */
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+
+        /* Badge Links */
+        .badges {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #1e293b;
+            color: #cbd5e1;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            text-decoration: none;
+            border: 1px solid #334155;
+            transition: all 0.2s;
+        }
+
+        .badge:hover {
+            background-color: #334155;
+            color: #ffffff;
+        }
+
+        /* Tab Navigation */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            background-color: #161e2e;
+            color: #94a3b8;
+            border: 1px solid #2d3748;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background-color: #3182ce;
+            color: #ffffff;
+            border-color: #3182ce;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background-color: #2d3748;
+            color: #e2e8f0;
+        }
+
+        /* Grid Layout (Form & Result) */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card Container */
+        .card {
+            background-color: #121824;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .card-subtitle {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .method-tag {
+            background-color: #1e293b;
+            color: #cbd5e1;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+
+        /* Form Controls */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        input, select {
+            background-color: #0b0f17;
+            border: 1px solid #2d3748;
+            border-radius: 8px;
+            padding: 12px 14px;
+            color: #ffffff;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: #3182ce;
+        }
+
+        /* Primary Button */
+        .btn-submit {
+            width: 100%;
+            background-color: #3182ce;
+            color: #ffffff;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-submit:hover {
+            background-color: #2b6cb0;
+        }
+
+        /* Result Area */
+        .result-card {
+            height: fit-content;
+        }
+
+        .result-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+
+        .result-body {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .price-badge {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 16px 20px;
+            background-color: #1a365d;
+            border: 1px solid #2b6cb0;
+            border-radius: 8px;
+            color: #63b3ed;
+            font-size: 1.6rem;
+            font-weight: 700;
+            width: 100%;
+            text-align: center;
+        }
+
+        .error-badge {
+            margin-top: 15px;
+            padding: 12px;
+            background-color: #742a2a;
+            border: 1px solid #e53e3e;
+            border-radius: 8px;
+            color: #feb2b2;
+            font-size: 0.85rem;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <h1>Regresi : Prediksi Harga Mobil Bekas</h1>
+
+    <!-- Badges -->
+    <div class="badges">
+        <a href="/docs" target="_blank" class="badge">📄 Swagger /docs</a>
+        <a href="/info" target="_blank" class="badge">ℹ️ /info</a>
+        <a href="/health" target="_blank" class="badge">💚 /health</a>
+    </div>
+
+    <!-- Main Section -->
+    <div class="main-grid">
+        <!-- Form Prediksi -->
+        <div class="card">
+            <h2 class="card-title">Prediksi Harga Mobil Bekas</h2>
+            <div class="card-subtitle">
+                Regresi (Random Forest / Pipeline) — <span class="method-tag">POST /predict</span>
+            </div>
+
+            <form id="predictionForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="Brand">Brand</label>
+                        <input type="text" id="Brand" value="Honda" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="model">Model</label>
+                        <input type="text" id="model" value="City" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Age">Usia mobil (tahun)</label>
+                        <input type="number" id="Age" value="5" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="kmDriven">Jarak tempuh (km)</label>
+                        <input type="number" id="kmDriven" value="45000" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Transmission">Transmisi</label>
+                        <select id="Transmission">
+                            <option value="Manual">Manual</option>
+                            <option value="Automatic">Automatic</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Owner">Kepemilikan</label>
+                        <select id="Owner">
+                            <option value="first">first</option>
+                            <option value="second">second</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="FuelType">Bahan bakar</label>
+                        <select id="FuelType">
+                            <option value="Petrol">Petrol</option>
+                            <option value="Diesel">Diesel</option>
+                            <option value="Hybrid/CNG">Hybrid/CNG</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tombol Prediksi -->
+                <button type="submit" class="btn-submit">Prediksi</button>
+            </form>
+        </div>
+
+        <!-- Box Hasil -->
+        <div class="card result-card">
+            <h3 class="result-title">Hasil</h3>
+            <div class="result-body" id="resultContainer">
+                Isi form lalu klik <strong>Prediksi</strong>.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const resultContainer = document.getElementById('resultContainer');
+        resultContainer.innerHTML = 'Memproses prediksi...';
+
+        const payload = {
+            Brand: document.getElementById('Brand').value,
+            model: document.getElementById('model').value,
+            Age: parseInt(document.getElementById('Age').value),
+            kmDriven: parseFloat(document.getElementById('kmDriven').value),
+            Transmission: document.getElementById('Transmission').value,
+            Owner: document.getElementById('Owner').value,
+            FuelType: document.getElementById('FuelType').value
+        };
+
+        try {
+            const response = await fetch('/predict', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                resultContainer.innerHTML = `
+                    <p style="color: #a0aec0; margin-bottom: 8px;">Estimasi Harga Jual:</p>
+                    <div class="price-badge">${data.formatted_price}</div>
+                    <p style="color: #718096; font-size: 0.8rem; margin-top: 12px; text-align: center;">
+                        Status: ${data.status.toUpperCase()}
+                    </p>
+                `;
+            } else {
+                resultContainer.innerHTML = `
+                    <p style="color: #feb2b2;">Terjadi Kesalahan Validasi (${response.status}):</p>
+                    <div class="error-badge">${JSON.stringify(data.detail, null, 2)}</div>
+                `;
+            }
+        } catch (error) {
+            resultContainer.innerHTML = `
+                <div class="error-badge">Gagal terhubung ke API: ${error.message}</div>
+            `;
+        }
+    });
+</script>
+
+</body>
+</html>
